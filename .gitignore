@@ -1,0 +1,35 @@
+# =============================================
+# EduBridge 360 — Git Ignore Rules
+# =============================================
+
+# Environment variables and secrets
+.env
+**/.env
+.env.*
+!.env.example
+
+# Firebase service account credentials
+backend/serviceAccountKey.json
+*firebase-adminsdk*.json
+**/*firebase-adminsdk*.json
+serviceAccountKey.json
+# Private keys
+*.pem
+*.key
+
+# Node modules
+node_modules/
+**/node_modules/
+
+# OS junk files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE files
+.vscode/settings.json
+.idea/
+
+# Logs
+*.log
+npm-debug.log*

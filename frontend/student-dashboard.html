@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Dashboard — EduBridge 360</title>
+  <link rel="stylesheet" href="public/css/style.css" />
+  <link rel="stylesheet" href="public/css/dashboard.css" />
+
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-storage-compat.js"></script>
+  <!-- Chart.js for academic progress charts -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+  <!-- ── Navbar ── -->
+  <nav class="navbar">
+    <a href="index.html" class="navbar-brand">🎓 Edu<span>Bridge</span> 360</a>
+    <ul class="navbar-links">
+      <li><span id="nav-name" style="color:rgba(255,255,255,0.75)"></span></li>
+      <li><span class="badge badge-active">Student</span></li>
+      <li><button class="btn btn-outline btn-sm" style="color:white;border-color:rgba(255,255,255,0.5)" onclick="logout()">Sign Out</button></li>
+    </ul>
+  </nav>
+
+  <!-- ── Dashboard Layout ── -->
+  <div class="dashboard-layout">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <ul class="sidebar-menu">
+        <li><a href="#" class="active" onclick="showSection('overview')"><span class="icon">🏠</span> Overview</a></li>
+        <li><a href="#" onclick="showSection('application')"><span class="icon">📋</span> My Application</a></li>
+        <li><a href="#" onclick="showSection('apply')"><span class="icon">✏️</span> Apply for Sponsorship</a></li>
+        <li><a href="#" onclick="showSection('progress')"><span class="icon">📈</span> Academic Progress</a></li>
+        <li><a href="#" onclick="showSection('notifications')"><span class="icon">🔔</span> Notifications</a></li>
+        <hr class="sidebar-divider" />
+        <span class="sidebar-label">Account</span>
+        <li><a href="#" onclick="logout()"><span class="icon">🚪</span> Sign Out</a></li>
+      </ul>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="dashboard-main">
+
+      <!-- ── Overview Section ── -->
+      <div id="section-overview" class="section active">
+        <div class="page-header">
+          <h1>Welcome back, <span id="student-name">Student</span>! 👋</h1>
+          <p>Here's a snapshot of your sponsorship journey.</p>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-number" id="stat-cgpa">—</div>
+            <div class="stat-label">Current CGPA</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-number" id="stat-status">—</div>
+            <div class="stat-label">Application Status</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-number" id="stat-reports">0</div>
+            <div class="stat-label">Progress Reports</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-number" id="stat-sponsor">None</div>
+            <div class="stat-label">Sponsor Assigned</div>
+          </div>
+        </div>
+
+        <!-- Profile banner -->
+        <div class="profile-banner">
+          <div class="profile-avatar" id="profile-initial">?</div>
+          <div class="profile-info">
+            <h2 id="profile-name">Loading...</h2>
+            <p id="profile-course">Course · University</p>
+            <p id="profile-email" style="font-size:0.9rem; opacity:0.75"></p>
+          </div>
+        </div>
+
+        <!-- Quick actions -->
+        <h3 style="margin-bottom:1rem">Quick Actions</h3>
+        <div style="display:flex; gap:1rem; flex-wrap:wrap">
+          <button class="btn btn-primary" onclick="showSection('apply')">📋 Submit Application</button>
+          <button class="btn btn-outline" onclick="showSection('progress')">📈 Add Progress Report</button>
+        </div>
+      </div>
+
+      <!-- ── My Application Section ── -->
+      <div id="section-application" class="section">
+        <div class="page-header">
+          <h1>My Application</h1>
+          <p>Your sponsorship application details.</p>
+        </div>
+        <div id="application-content">
+          <div class="spinner"></div>
+        </div>
+      </div>
+
+      <!-- ── Apply for Sponsorship Section ── -->
+      <div id="section-apply" class="section">
+        <div class="page-header">
+          <h1>Apply for Sponsorship</h1>
+          <p>Fill in your academic details to apply. Admin will review your application.</p>
+        </div>
+
+        <div class="card" style="max-width:600px">
+          <div id="apply-error" class="alert alert-error" style="display:none"></div>
+          <div id="apply-success" class="alert alert-success" style="display:none"></div>
+
+          <form id="apply-form">
+            <div class="form-group">
+              <label for="university">University / College Name</label>
+              <input type="text" id="university" placeholder="e.g. ABC University" required />
+            </div>
+            <div class="form-group">
+              <label for="course">Course / Programme</label>
+              <input type="text" id="course" placeholder="e.g. B.Tech Computer Science" required />
+            </div>
+            <div class="form-group">
+              <label for="cgpa">Current CGPA</label>
+              <input type="number" id="cgpa" placeholder="e.g. 8.5" min="0" max="10" step="0.1" required />
+            </div>
+            <div class="form-group">
+              <label for="financialNeed">Why do you need financial support?</label>
+              <textarea id="financialNeed" placeholder="Briefly explain your financial situation and your goals..." required></textarea>
+            </div>
+            <button type="submit" id="apply-btn" class="btn btn-primary btn-block">
+              Submit Application
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- ── Academic Progress Section ── -->
+      <div id="section-progress" class="section">
+        <div class="page-header">
+          <h1>Academic Progress</h1>
+          <p>Track and share your semester results with your sponsor.</p>
+        </div>
+
+        <!-- CGPA Chart -->
+        <div class="chart-card">
+          <h3>📊 CGPA Over Semesters</h3>
+          <canvas id="cgpa-chart" height="120"></canvas>
+        </div>
+
+        <!-- Add new report -->
+        <div class="card" style="max-width:500px; margin-bottom:2rem">
+          <h3 style="margin-bottom:1rem">Add Progress Report</h3>
+          <form id="progress-form">
+            <div class="form-group">
+              <label for="term">Semester / Term</label>
+              <input type="text" id="term" placeholder="e.g. Semester 2 (2026)" required />
+            </div>
+            <div class="form-group">
+              <label for="prog-cgpa">CGPA this term</label>
+              <input type="number" id="prog-cgpa" placeholder="e.g. 8.7" min="0" max="10" step="0.1" required />
+            </div>
+            <div class="form-group">
+              <label for="remarks">Remarks (optional)</label>
+              <input type="text" id="remarks" placeholder="e.g. Improved in Data Structures" />
+            </div>
+            <button type="submit" class="btn btn-green">Add Report</button>
+          </form>
+        </div>
+
+        <!-- Progress timeline -->
+        <h3 style="margin-bottom:1rem">Progress History</h3>
+        <div id="progress-timeline" class="timeline">
+          <div class="spinner"></div>
+        </div>
+      </div>
+
+      <!-- ── Notifications Section ── -->
+      <div id="section-notifications" class="section">
+        <div class="page-header">
+          <h1>Notifications</h1>
+          <p>Updates about your application and sponsorship.</p>
+        </div>
+        <div id="notifications-list">
+          <div class="spinner"></div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <script src="public/js/firebase-config.js"></script>
+  <script src="public/js/auth.js"></script>
+  <script src="public/js/student.js"></script>
+
+</body>
+</html>

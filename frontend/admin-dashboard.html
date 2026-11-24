@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard — EduBridge 360</title>
+  <link rel="stylesheet" href="public/css/style.css" />
+  <link rel="stylesheet" href="public/css/dashboard.css" />
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-storage-compat.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+  <nav class="navbar">
+    <a href="index.html" class="navbar-brand">🎓 Edu<span>Bridge</span> 360</a>
+    <ul class="navbar-links">
+      <li><span id="nav-name" style="color:rgba(255,255,255,0.75)"></span></li>
+      <li><span class="badge" style="background:#fce8e6;color:#b71c1c">Admin</span></li>
+      <li><button class="btn btn-outline btn-sm" style="color:white;border-color:rgba(255,255,255,0.5)" onclick="logout()">Sign Out</button></li>
+    </ul>
+  </nav>
+
+  <div class="dashboard-layout">
+    <aside class="sidebar">
+      <ul class="sidebar-menu">
+        <li><a href="#" class="active" onclick="showSection('overview')"><span class="icon">📊</span> Dashboard</a></li>
+        <li><a href="#" onclick="showSection('applications')"><span class="icon">📋</span> Applications</a></li>
+        <li><a href="#" onclick="showSection('users')"><span class="icon">👥</span> All Users</a></li>
+        <li><a href="#" onclick="showSection('sponsorships')"><span class="icon">🤝</span> Sponsorships</a></li>
+        <hr class="sidebar-divider" />
+        <li><a href="#" onclick="logout()"><span class="icon">🚪</span> Sign Out</a></li>
+      </ul>
+    </aside>
+
+    <main class="dashboard-main">
+
+      <!-- Overview -->
+      <div id="section-overview" class="section active">
+        <div class="page-header">
+          <h1>Admin Dashboard ⚙️</h1>
+          <p>Platform overview and statistics.</p>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-number" id="stat-users">—</div>
+            <div class="stat-label">Total Users</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-number" id="stat-students">—</div>
+            <div class="stat-label">Students</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-number" id="stat-sponsors">—</div>
+            <div class="stat-label">Sponsors</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-number" id="stat-sponsorships">—</div>
+            <div class="stat-label">Sponsorships</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-number" id="stat-pending" style="color:#fbbc04">—</div>
+            <div class="stat-label">Pending Review</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-number" id="stat-active" style="color:#34a853">—</div>
+            <div class="stat-label">Active Sponsorships</div>
+          </div>
+        </div>
+
+        <!-- Platform chart -->
+        <div class="chart-card" style="margin-top:1.5rem">
+          <h3>Platform Overview</h3>
+          <canvas id="admin-chart" height="120"></canvas>
+        </div>
+      </div>
+
+      <!-- Applications -->
+      <div id="section-applications" class="section">
+        <div class="page-header">
+          <h1>Student Applications</h1>
+          <p>Review, approve or reject sponsorship applications.</p>
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>University</th>
+                <th>Course</th>
+                <th>CGPA</th>
+                <th>Status</th>
+                <th>Applied</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="applications-tbody">
+              <tr><td colspan="7"><div class="spinner"></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- All Users -->
+      <div id="section-users" class="section">
+        <div class="page-header">
+          <h1>All Users</h1>
+          <p>Everyone registered on EduBridge 360.</p>
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th>Joined</th>
+              </tr>
+            </thead>
+            <tbody id="users-tbody">
+              <tr><td colspan="4"><div class="spinner"></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Sponsorships -->
+      <div id="section-sponsorships" class="section">
+        <div class="page-header">
+          <h1>All Sponsorships</h1>
+          <p>Overview of every active and completed sponsorship.</p>
+        </div>
+        <div id="sponsorships-list">
+          <div class="spinner"></div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <script src="public/js/firebase-config.js"></script>
+  <script src="public/js/auth.js"></script>
+  <script src="public/js/admin.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Register — EduBridge 360</title>
+  <link rel="stylesheet" href="public/css/style.css" />
+
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-storage-compat.js"></script>
+
+  <style>
+    body { background: linear-gradient(135deg, #0d1b2a 0%, #1a73e8 100%); min-height: 100vh; display: flex; flex-direction: column; }
+    .auth-container { flex: 1; display: flex; align-items: center; justify-content: center; padding: 2rem 1rem; }
+    .auth-card { background: white; border-radius: 20px; padding: 2.5rem; width: 100%; max-width: 440px; box-shadow: 0 20px 60px rgba(0,0,0,0.3); }
+    .auth-logo { text-align: center; margin-bottom: 1.5rem; }
+    .auth-logo a { font-size: 1.5rem; font-weight: 800; color: #0d1b2a; text-decoration: none; }
+    .auth-logo a span { color: #1a73e8; }
+    .auth-card h2 { text-align: center; margin-bottom: 1.5rem; color: #0d1b2a; }
+    .auth-footer { text-align: center; margin-top: 1.2rem; font-size: 0.9rem; color: #5f6368; }
+    .role-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; margin-bottom: 1.2rem; }
+    .role-option { display: none; }
+    .role-label { border: 2px solid #dadce0; border-radius: 10px; padding: 0.75rem 0.5rem; text-align: center; cursor: pointer; transition: all 0.2s ease; font-size: 0.85rem; font-weight: 600; color: #5f6368; }
+    .role-label .role-icon { font-size: 1.5rem; display: block; margin-bottom: 0.3rem; }
+    .role-option:checked + .role-label { border-color: #1a73e8; background: #e8f0fe; color: #1a73e8; }
+    #auth-error { display: none; }
+  </style>
+</head>
+<body>
+
+  <div class="auth-container">
+    <div class="auth-card">
+      <div class="auth-logo">
+        <a href="index.html">🎓 Edu<span>Bridge</span> 360</a>
+      </div>
+
+      <h2>Create Your Account</h2>
+
+      <div id="auth-error" class="alert alert-error">⚠️ <span></span></div>
+
+      <form id="register-form" novalidate>
+        <div class="form-group">
+          <label for="name">Full Name</label>
+          <input type="text" id="name" placeholder="e.g. Priya Sharma" required autocomplete="name" />
+        </div>
+
+        <div class="form-group">
+          <label for="email">Email Address</label>
+          <input type="email" id="email" placeholder="you@example.com" required autocomplete="email" />
+        </div>
+
+        <div class="form-group">
+          <label for="password">Password <small style="color:#5f6368">(min 6 characters)</small></label>
+          <input type="password" id="password" placeholder="Create a strong password" required autocomplete="new-password" />
+        </div>
+
+        <div class="form-group">
+          <label>I am a...</label>
+          <div class="role-cards">
+            <div>
+              <input type="radio" name="role" id="role-student" value="student" class="role-option" required />
+              <label for="role-student" class="role-label">
+                <span class="role-icon">🎓</span>Student
+              </label>
+            </div>
+            <div>
+              <input type="radio" name="role" id="role-sponsor" value="sponsor" class="role-option" />
+              <label for="role-sponsor" class="role-label">
+                <span class="role-icon">💼</span>Sponsor
+              </label>
+            </div>
+            
+          </div>
+          <!-- Hidden select that auth.js reads -->
+          <select id="role" style="display:none">
+            <option value="">Select role</option>
+            <option value="student">Student</option>
+            <option value="sponsor">Sponsor</option>
+          
+          </select>
+        </div>
+
+        <button type="submit" id="register-btn" class="btn btn-primary btn-block btn-lg">
+          Create Account
+        </button>
+      </form>
+
+      <div class="auth-footer">
+        Already have an account? <a href="login.html">Sign in</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="public/js/firebase-config.js"></script>
+  <script src="public/js/auth.js"></script>
+  <script>
+    // Sync radio buttons to the hidden select
+    document.querySelectorAll(".role-option").forEach((radio) => {
+      radio.addEventListener("change", () => {
+        document.getElementById("role").value = radio.value;
+      });
+    });
+  </script>
+
+</body>
+</html>

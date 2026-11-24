@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sponsor Dashboard — EduBridge 360</title>
+  <link rel="stylesheet" href="public/css/style.css" />
+  <link rel="stylesheet" href="public/css/dashboard.css" />
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-storage-compat.js"></script>
+</head>
+<body>
+
+  <nav class="navbar">
+    <a href="index.html" class="navbar-brand">🎓 Edu<span>Bridge</span> 360</a>
+    <ul class="navbar-links">
+      <li><span id="nav-name" style="color:rgba(255,255,255,0.75)"></span></li>
+      <li><span class="badge badge-active">Sponsor</span></li>
+      <li><button class="btn btn-outline btn-sm" style="color:white;border-color:rgba(255,255,255,0.5)" onclick="logout()">Sign Out</button></li>
+    </ul>
+  </nav>
+
+  <div class="dashboard-layout">
+    <aside class="sidebar">
+      <ul class="sidebar-menu">
+        <li><a href="#" class="active" onclick="showSection('overview')"><span class="icon">🏠</span> Overview</a></li>
+        <li><a href="#" onclick="showSection('browse')"><span class="icon">🔍</span> Browse Students</a></li>
+        <li><a href="#" onclick="showSection('sponsored')"><span class="icon">💚</span> My Sponsored</a></li>
+        <li><a href="#" onclick="showSection('profile')"><span class="icon">👤</span> My Profile</a></li>
+        <hr class="sidebar-divider" />
+        <li><a href="#" onclick="logout()"><span class="icon">🚪</span> Sign Out</a></li>
+      </ul>
+    </aside>
+
+    <main class="dashboard-main">
+
+      <!-- Overview -->
+      <div id="section-overview" class="section active">
+        <div class="page-header">
+          <h1>Sponsor Dashboard 💼</h1>
+          <p>Find and support deserving students.</p>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-number" id="stat-sponsored">0</div>
+            <div class="stat-label">Students Sponsored</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-number" id="stat-available">—</div>
+            <div class="stat-label">Students Available</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-number" id="stat-budget">—</div>
+            <div class="stat-label">Budget (₹)</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:1rem;flex-wrap:wrap;margin-top:1rem">
+          <button class="btn btn-primary" onclick="showSection('browse')">🔍 Browse Students</button>
+          <button class="btn btn-outline" onclick="showSection('profile')">👤 Complete Profile</button>
+        </div>
+      </div>
+
+      <!-- Browse Students -->
+      <div id="section-browse" class="section">
+        <div class="page-header">
+          <h1>Browse Students</h1>
+          <p>All approved student profiles available for sponsorship.</p>
+        </div>
+
+        <!-- Filters -->
+        <div class="card" style="margin-bottom:1.5rem; display:flex; gap:1rem; flex-wrap:wrap; align-items:flex-end">
+          <div class="form-group" style="margin-bottom:0; flex:1; min-width:160px">
+            <label>Min CGPA</label>
+            <input type="number" id="filter-cgpa" placeholder="e.g. 7.0" min="0" max="10" step="0.1" />
+          </div>
+          <div class="form-group" style="margin-bottom:0; flex:1; min-width:160px">
+            <label>Course</label>
+            <input type="text" id="filter-course" placeholder="e.g. CSE" />
+          </div>
+          <button class="btn btn-primary" onclick="filterStudents()">Apply Filter</button>
+          <button class="btn btn-outline" onclick="loadStudents()">Reset</button>
+        </div>
+
+        <div id="students-grid" style="display:grid; grid-template-columns: repeat(auto-fill, minmax(280px,1fr)); gap:1.5rem">
+          <div class="spinner"></div>
+        </div>
+      </div>
+
+      <!-- My Sponsored Students -->
+      <div id="section-sponsored" class="section">
+        <div class="page-header">
+          <h1>My Sponsored Students</h1>
+          <p>Track academic progress of students you support.</p>
+        </div>
+        <div id="sponsored-list">
+          <div class="spinner"></div>
+        </div>
+      </div>
+
+      <!-- Sponsor Profile -->
+      <div id="section-profile" class="section">
+        <div class="page-header">
+          <h1>Sponsor Profile</h1>
+          <p>Set up your profile to start sponsoring students.</p>
+        </div>
+        <div class="card" style="max-width:580px">
+          <div id="profile-error" class="alert alert-error" style="display:none"></div>
+          <div id="profile-success" class="alert alert-success" style="display:none"></div>
+          <form id="sponsor-profile-form">
+            <div class="form-group">
+              <label for="companyName">Company / Organization Name</label>
+              <input type="text" id="companyName" placeholder="e.g. TechCorp India" required />
+            </div>
+            <div class="form-group">
+              <label for="budget">Total Budget (₹)</label>
+              <input type="number" id="budget" placeholder="e.g. 100000" required />
+            </div>
+            <div class="form-group">
+              <label for="minCGPA">Minimum CGPA Requirement</label>
+              <input type="number" id="minCGPA" placeholder="e.g. 7.0" min="0" max="10" step="0.1" />
+            </div>
+            <div class="form-group">
+              <label for="preferredCourse">Preferred Course</label>
+              <input type="text" id="preferredCourse" placeholder="e.g. B.Tech CSE, or Any" />
+            </div>
+            <div class="form-group">
+              <label for="description">About your organization</label>
+              <textarea id="description" placeholder="Tell students about your company and sponsorship goals..."></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">Save Profile</button>
+          </form>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <script src="public/js/firebase-config.js"></script>
+  <script src="public/js/auth.js"></script>
+  <script src="public/js/sponsor.js"></script>
+
+</body>
+</html>
