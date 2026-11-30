@@ -1,78 +1,8 @@
 rules_version = '2';
-// ============================================================
-//  firebase/firestore.rules
-//  Security rules that protect your Firestore database.
-//  
-//  Deploy with: firebase deploy --only firestore:rules
-//  IMPORTANT: Change to stricter rules before going live!
-// ============================================================
-
 service cloud.firestore {
   match /databases/{database}/documents {
-
-    // ── Helper Functions ──────────────────────────────────────
-    // Check if the request comes from a signed-in user
-    function isAuthenticated() {
-      return request.auth != null;
-    }
-
-    // Check if the requesting user owns this document
-    function isOwner(userId) {
-      return request.auth.uid == userId;
-    }
-
-    // Check the user's role (set as custom claim on Firebase Auth)
-    function hasRole(role) {
-      return request.auth.token.role == role;
-    }
-
-    // ── /users collection ─────────────────────────────────────
-    match /users/{userId} {
-      // Any signed-in user can read user profiles
-      allow read: if isAuthenticated();
-      // Users can only write their own profile; admins can write any
-      allow write: if isOwner(userId) || hasRole("admin");
-    }
-
-    // ── /students collection ──────────────────────────────────
-    match /students/{studentId} {
-      // Sponsors and admins can read all; students read own only
-      allow read: if isAuthenticated();
-      // Students can create their own application
-      allow create: if isAuthenticated() && hasRole("student");
-      // Students update their own; admins update any
-      allow update: if isAuthenticated() && (
-        hasRole("admin") ||
-        (hasRole("student") && resource.data.userId == request.auth.uid)
-      );
-      allow delete: if hasRole("admin");
-    }
-
-    // ── /sponsors collection ──────────────────────────────────
-    match /sponsors/{sponsorId} {
-      allow read: if isAuthenticated();
-      // Sponsors can create/update their own profile
-      allow write: if isAuthenticated() && (
-        hasRole("admin") ||
-        (hasRole("sponsor") && isOwner(sponsorId))
-      );
-    }
-
-    // ── /sponsorships collection ──────────────────────────────
-    match /sponsorships/{sponsorshipId} {
-      allow read: if isAuthenticated();
-      allow create: if isAuthenticated() && hasRole("sponsor");
-      allow update: if isAuthenticated() && hasRole("admin");
-      allow delete: if hasRole("admin");
-    }
-
-    // ── /notifications collection ─────────────────────────────
-    match /notifications/{notificationId} {
-      // Users can only read their own notifications
-      allow read: if isAuthenticated() &&
-        resource.data.userId == request.auth.uid;
-      // Backend (Admin SDK) writes notifications — no frontend create
-      allow write: if false; // Only Admin SDK can write
+    match /{document=**} {
+      allow read, write: if false;
     }
   }
 }

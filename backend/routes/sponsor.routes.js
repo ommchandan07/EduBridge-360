@@ -7,10 +7,11 @@ const express = require("express");
 const router = express.Router();
 const { db } = require("../config/firebase-admin");
 const verifyToken = require("../middleware/verifyToken");
+const requireRole = require("../middleware/requireRole");
 
 // ── POST /api/sponsors/register ───────────────────────────
 // Sponsor completes their profile after account creation
-router.post("/register", verifyToken, async (req, res) => {
+router.post("/register", verifyToken,requireRole("sponsor"), async (req, res) => {
   try {
     const uid = req.user.uid;
     const { companyName, budget, minCGPA, preferredCourse, description } = req.body;
@@ -44,7 +45,7 @@ router.post("/register", verifyToken, async (req, res) => {
 
 // ── GET /api/sponsors/me ───────────────────────────────────
 // Returns the logged-in sponsor's profile
-router.get("/me", verifyToken, async (req, res) => {
+router.get("/me", verifyToken, requireRole("sponsor"), async (req, res) => {
   try {
     const uid = req.user.uid;
     const doc = await db.collection("sponsors").doc(uid).get();
@@ -65,10 +66,17 @@ router.get("/me", verifyToken, async (req, res) => {
 
 // ── POST /api/sponsors/sponsor-student ────────────────────
 // Sponsor selects a student to sponsor — creates a sponsorship record
-router.post("/sponsor-student", verifyToken, async (req, res) => {
+router.post("/sponsor-student", verifyToken, requireRole("sponsor"), async (req, res) => {
   try {
     const sponsorId = req.user.uid;
     const { studentDocId, amount } = req.body;
+    if (!studentDocId || isNaN(parseFloat(amount)) || parseFloat(amount) <= 0) {
+  return res.status(400).json({ success: false, message: "Enter a valid amount." });
+}
+const sponsorDoc = await db.collection("sponsors").doc(sponsorId).get();
+if (!sponsorDoc.exists) {
+  return res.status(400).json({ success: false, message: "Please save your sponsor profile first." });
+}
 
     // Verify student exists and is approved
     const studentDoc = await db.collection("students").doc(studentDocId).get();
@@ -81,6 +89,9 @@ router.post("/sponsor-student", verifyToken, async (req, res) => {
         message: "Student application is not yet approved.",
       });
     }
+    if (studentDoc.data().sponsorId) {
+  return res.status(409).json({ success: false, message: "This student already has a sponsor." });
+}
 
     // Create sponsorship record
     const sponsorshipData = {

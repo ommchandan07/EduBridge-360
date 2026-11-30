@@ -85,6 +85,7 @@ async function loadApplications() {
   try {
     const data = await apiCall("GET", "/api/admin/applications");
     const apps = data.data;
+    window.applicationsCache = apps;
 
     if (apps.length === 0) {
       tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:2rem;color:#5f6368">No applications yet.</td></tr>`;
@@ -111,6 +112,7 @@ async function loadApplications() {
               <button class="btn btn-green btn-sm" onclick="updateApplication('${a.id}', 'approved')">✓ Approve</button>
               <button class="btn btn-red btn-sm" style="margin-top:0.3rem" onclick="updateApplication('${a.id}', 'rejected')">✗ Reject</button>
             ` : `<span style="color:#5f6368;font-size:0.85rem">Reviewed</span>`}
+            <button class="btn btn-sm" style="margin-top:0.3rem" onclick="viewReports('${a.id}')">📈 Reports (${(a.academicReports || []).length})</button>
           </td>
         </tr>`)
       .join("");
@@ -118,7 +120,6 @@ async function loadApplications() {
     tbody.innerHTML = `<tr><td colspan="7"><div class="alert alert-error">${error.message}</div></td></tr>`;
   }
 }
-
 // ── Approve / Reject Application ──────────────────────────────
 async function updateApplication(id, status) {
   const note = status === "rejected"
@@ -186,4 +187,20 @@ function formatDate(isoString) {
   return new Date(isoString).toLocaleDateString("en-IN", {
     year: "numeric", month: "short", day: "numeric",
   });
+}
+function viewReports(id) {
+  const a = (window.applicationsCache || []).find((x) => x.id === id);
+  const reports = (a && a.academicReports) || [];
+  const rows = reports.length
+    ? reports.map((r) => `<tr><td>${r.term}</td><td><strong>${r.cgpa}</strong></td><td>${r.remarks || "—"}</td><td>${formatDate(r.submittedAt)}</td></tr>`).join("")
+    : `<tr><td colspan="4" style="text-align:center">No reports submitted yet.</td></tr>`;
+  const overlay = document.createElement("div");
+  overlay.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;z-index:9999";
+  overlay.onclick = (e) => { if (e.target === overlay) overlay.remove(); };
+  overlay.innerHTML = `<div style="background:#fff;color:#202124;padding:1.5rem;border-radius:12px;max-width:600px;width:92%;max-height:80vh;overflow:auto">
+    <h3 style="margin-bottom:1rem">${a ? a.name : "Student"} — Academic Reports</h3>
+    <table style="width:100%"><thead><tr><th>Term</th><th>CGPA</th><th>Remarks</th><th>Date</th></tr></thead><tbody>${rows}</tbody></table>
+    <button class="btn btn-primary btn-sm" style="margin-top:1rem">Close</button></div>`;
+  overlay.querySelector("button").onclick = () => overlay.remove();
+  document.body.appendChild(overlay);
 }

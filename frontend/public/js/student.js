@@ -227,14 +227,19 @@ document.getElementById("progress-form").addEventListener("submit", async (e) =>
 
 // ── Load Notifications ────────────────────────────────────────
 async function loadNotifications() {
-  // Notifications are stored in Firestore by userId
-  // For now we just show a placeholder — full Firestore listener added in Phase 3
-  document.getElementById("notifications-list").innerHTML = `
-    <div class="empty-state">
-      <div class="empty-icon">🔔</div>
-      <h3>You're all caught up!</h3>
-      <p>Notifications will appear here when your application is reviewed.</p>
-    </div>`;
+  const box = document.getElementById("notifications-list");
+  try {
+    const data = await apiCall("GET", "/api/students/me/notifications");
+    if (data.data.length === 0) {
+      box.innerHTML = `<div class="empty-state"><div class="empty-icon">🔔</div><h3>You're all caught up!</h3></div>`;
+      return;
+    }
+    box.innerHTML = data.data
+      .map((n) => `<div class="card" style="margin-bottom:0.8rem"><p>${n.message}</p><small style="color:#5f6368">${formatDate(n.createdAt)}</small></div>`)
+      .join("");
+  } catch (error) {
+    box.innerHTML = `<div class="alert alert-error">${error.message}</div>`;
+  }
 }
 
 // ── Sidebar Navigation ────────────────────────────────────────

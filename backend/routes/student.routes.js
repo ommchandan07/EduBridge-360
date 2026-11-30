@@ -7,10 +7,11 @@ const express = require("express");
 const router = express.Router();
 const { db } = require("../config/firebase-admin");
 const verifyToken = require("../middleware/verifyToken");
+const requireRole = require("../middleware/requireRole");
 
 // ── GET /api/students ──────────────────────────────────────
 // Returns all approved student profiles (sponsors & admin can see this)
-router.get("/", verifyToken, async (req, res) => {
+router.get("/", verifyToken, requireRole("sponsor","admin"), async (req, res) => {
   try {
     const snapshot = await db
       .collection("students")
@@ -46,7 +47,17 @@ router.get("/me", verifyToken, async (req, res) => {
         message: "Student profile not found. Please complete your application.",
       });
     }
-
+router.get("/me/notifications", verifyToken, requireRole("student"), async (req, res) => {
+  try {
+    const snap = await db.collection("notifications").where("userId", "==", req.user.uid).get();
+    const list = snap.docs
+      .map((d) => ({ id: d.id, ...d.data() }))
+      .sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
+    res.status(200).json({ success: true, data: list });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
     const doc = snapshot.docs[0];
     res.status(200).json({ success: true, data: { id: doc.id, ...doc.data() } });
   } catch (error) {
@@ -74,7 +85,7 @@ router.get("/:id", verifyToken, async (req, res) => {
 
 // ── POST /api/students/apply ───────────────────────────────
 // Student submits their sponsorship application
-router.post("/apply", verifyToken, async (req, res) => {
+router.post("/apply", verifyToken,requireRole("student"), async (req, res) => {
   try {
     const uid = req.user.uid;
     const { university, course, cgpa, financialNeed, documents } = req.body;
@@ -126,9 +137,21 @@ router.post("/apply", verifyToken, async (req, res) => {
 
 // ── PUT /api/students/:id/progress ────────────────────────
 // Student adds an academic progress report (semester result)
-router.put("/:id/progress", verifyToken, async (req, res) => {
+router.put("/:id/progress", verifyToken, requireRole("student"), async (req, res) => {
   try {
     const { term, cgpa, remarks } = req.body;
+    if (!term || isNaN(parseFloat(cgpa))) {
+      return res.status(400).json({ success: false, message: "Term and a valid CGPA are required." });
+    }
+
+    const studentRef = db.collection("students").doc(req.params.id);
+    const studentDoc = await studentRef.get();
+    if (!studentDoc.exists) {
+      return res.status(404).json({ success: false, message: "Student not found." });
+    }
+    if (studentDoc.data().userId !== req.user.uid) {
+      return res.status(403).json({ success: false, message: "You can only update your own progress." });
+    }
 
     const newReport = {
       term,
@@ -137,24 +160,13 @@ router.put("/:id/progress", verifyToken, async (req, res) => {
       submittedAt: new Date().toISOString(),
     };
 
-    // arrayUnion appends to the academicReports array without overwriting it
     const { FieldValue } = require("firebase-admin/firestore");
-    await db
-      .collection("students")
-      .doc(req.params.id)
-      .update({
-        academicReports: FieldValue.arrayUnion(newReport),
-      });
+    await studentRef.update({ academicReports: FieldValue.arrayUnion(newReport) });
 
-    res.status(200).json({
-      success: true,
-      message: "Progress report added successfully!",
-      data: newReport,
-    });
+    res.status(200).json({ success: true, message: "Progress report added successfully!", data: newReport });
   } catch (error) {
     console.error("Progress update error:", error);
     res.status(500).json({ success: false, message: error.message });
   }
 });
-
 module.exports = router;
