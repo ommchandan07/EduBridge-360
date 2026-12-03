@@ -46,7 +46,7 @@ async function getAuthToken() {
 // Usage: await apiCall("GET", "/api/students")
 //        await apiCall("POST", "/api/students/apply", { cgpa: 8.5 })
 async function apiCall(method, endpoint, body = null) {
-  const BASE_URL = "http://localhost:5000"; // Change to deployed URL in production
+  const BASE_URL = "https://edubridge-360.onrender.com"; // Change to deployed URL in production
 
   const token = await getAuthToken();
 

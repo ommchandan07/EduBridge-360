@@ -35,7 +35,7 @@ if (registerForm) {
       // Step 2: Send the token + name + role to our backend to save in Firestore
       const idToken = await userCredential.user.getIdToken(true);
 
-      const response = await fetch("http://localhost:5000/api/auth/register", {
+      const response = await fetch("https://edubridge-360.onrender.com/api/auth/register", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -94,7 +94,7 @@ if (loginForm) {
       // Step 2: Get token and fetch user role from our backend
       const idToken = await userCredential.user.getIdToken();
 
-      const response = await fetch("http://localhost:5000/api/auth/login", {
+      const response = await fetch("https://edubridge-360.onrender.com/api/auth/login", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

@@ -26,8 +26,8 @@ const app = express();
 // ── Middleware ──────────────────────────────────────────────
 // Allow requests from your frontend (VS Code Live Server default)
 const allowedOrigins = [
-  "http://127.0.0.1:5500", "http://localhost:5500",
-  "http://127.0.0.1:5501", "http://localhost:5501",
+  "http://127.0.0.1:5500", "https://edubridge-360-web.onrender.com",
+  "http://127.0.0.1:5501", "https://edubridge-360-web.onrender.com",
 ];
 app.use(
   cors({
